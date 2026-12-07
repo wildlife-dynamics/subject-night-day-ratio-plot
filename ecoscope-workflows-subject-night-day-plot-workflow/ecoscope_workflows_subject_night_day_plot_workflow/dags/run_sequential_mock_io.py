@@ -341,6 +341,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             df=is_night,
             filename="relocations",
             filetype="geoparquet",
+            columns=None,
+            sanitize=True,
             **(params.get("persist_relocations") or {}),
         )
         .call()
@@ -381,6 +383,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             df=to_trajectory,
             filename="trajectories",
             filetype="geoparquet",
+            columns=None,
+            sanitize=True,
             **(params.get("persist_trajectories") or {}),
         )
         .call()
@@ -528,6 +532,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             op="gt",
             value="0",
             reset_index=True,
+            values=None,
             **(params.get("exclude_null_values") or {}),
         )
         .mapvalues(argnames=["df"], argvalues=night_day_ratio_df)
@@ -595,6 +600,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             filename=None,
             filetype="csv",
+            columns=None,
+            sanitize=True,
             **(params.get("persist_night_day_df") or {}),
         )
         .mapvalues(argnames=["df"], argvalues=night_day_by_start)
@@ -652,7 +659,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
                 "title_x": 0.01,
                 "title_y": 0.95,
                 "showlegend": True,
-                "font_size": 20,
+                "font_size": 14,
                 "font_color": "#2c3e50",
                 "plot_bgcolor": "#f5f5f5",
                 "xaxis": {"title": "Solar Day Start (local time)"},
@@ -660,6 +667,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
                 "legend_title": None,
                 "hovermode": "x unified",
             },
+            output_type="html",
             **(params.get("night_day_line_chart") or {}),
         )
         .mapvalues(argnames=["dataframe"], argvalues=night_day_df_mapped)

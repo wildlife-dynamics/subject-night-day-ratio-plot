@@ -107,31 +107,6 @@
       "type": "object",
       "title": "Subject Group"
     },
-    "persist_relocations": {
-      "additionalProperties": false,
-      "properties": {
-        "columns": {
-          "default": null,
-          "description": "Dataframe columns to persist, in this order. Leave empty to persist all columns.",
-          "ecoscope:advanced": true,
-          "items": {
-            "type": "string"
-          },
-          "title": "Columns",
-          "type": "array"
-        },
-        "sanitize": {
-          "default": false,
-          "description": "            Whether to sanitize the dataframe for Arrow compatibility before persisting,\n            recommended when including event or observation details\n            ",
-          "ecoscope:advanced": true,
-          "title": "Sanitize",
-          "type": "boolean"
-        }
-      },
-      "required": [],
-      "type": "object",
-      "title": "Persist Relocations"
-    },
     "to_trajectory": {
       "additionalProperties": false,
       "properties": {
@@ -170,91 +145,6 @@
       "required": [],
       "type": "object",
       "title": "Trajectory Segment Filter"
-    },
-    "persist_trajectories": {
-      "additionalProperties": false,
-      "properties": {
-        "columns": {
-          "default": null,
-          "description": "Dataframe columns to persist, in this order. Leave empty to persist all columns.",
-          "ecoscope:advanced": true,
-          "items": {
-            "type": "string"
-          },
-          "title": "Columns",
-          "type": "array"
-        },
-        "sanitize": {
-          "default": false,
-          "description": "            Whether to sanitize the dataframe for Arrow compatibility before persisting,\n            recommended when including event or observation details\n            ",
-          "ecoscope:advanced": true,
-          "title": "Sanitize",
-          "type": "boolean"
-        }
-      },
-      "required": [],
-      "type": "object",
-      "title": "Persist Trajectories"
-    },
-    "exclude_null_values": {
-      "additionalProperties": false,
-      "properties": {
-        "values": {
-          "default": null,
-          "description": "The operands of is_any_of and is_none_of, each read as the column's type.",
-          "items": {
-            "type": "string"
-          },
-          "title": "Values",
-          "type": "array"
-        }
-      },
-      "required": [],
-      "type": "object",
-      "title": "Exclude Unscored Nights"
-    },
-    "persist_night_day_df": {
-      "additionalProperties": false,
-      "properties": {
-        "columns": {
-          "default": null,
-          "description": "Dataframe columns to persist, in this order. Leave empty to persist all columns.",
-          "ecoscope:advanced": true,
-          "items": {
-            "type": "string"
-          },
-          "title": "Columns",
-          "type": "array"
-        },
-        "sanitize": {
-          "default": false,
-          "description": "            Whether to sanitize the dataframe for Arrow compatibility before persisting,\n            recommended when including event or observation details\n            ",
-          "ecoscope:advanced": true,
-          "title": "Sanitize",
-          "type": "boolean"
-        }
-      },
-      "required": [],
-      "type": "object",
-      "title": "Persist Night Day Df"
-    },
-    "night_day_line_chart": {
-      "additionalProperties": false,
-      "properties": {
-        "output_type": {
-          "default": "html",
-          "description": "Whether to return rendered HTML or a Plotly figure JSON spec.",
-          "enum": [
-            "html",
-            "json"
-          ],
-          "title": "Output Type",
-          "type": "string"
-        }
-      },
-      "required": [],
-      "type": "object",
-      "title": "Draw Night Day Line Chart"
     }
   },
   "$defs": {
@@ -453,28 +343,10 @@
         "timezone"
       ]
     },
-    "persist_relocations": {
-      "ui:order": [
-        "columns",
-        "sanitize"
-      ]
-    },
     "to_trajectory": {
       "ui:order": [
         "trajectory_segment_filter",
         "trajectory_segment_filter_overrides"
-      ]
-    },
-    "persist_trajectories": {
-      "ui:order": [
-        "columns",
-        "sanitize"
-      ]
-    },
-    "persist_night_day_df": {
-      "ui:order": [
-        "columns",
-        "sanitize"
       ]
     },
     "ui:order": [
@@ -483,12 +355,7 @@
       "time_range",
       "groupers",
       "subjectgroup_observations",
-      "persist_relocations",
-      "to_trajectory",
-      "persist_trajectories",
-      "exclude_null_values",
-      "persist_night_day_df",
-      "night_day_line_chart"
+      "to_trajectory"
     ]
   },
   "additionalProperties": false
