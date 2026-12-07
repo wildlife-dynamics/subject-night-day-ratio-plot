@@ -10,25 +10,32 @@ Full documentation: [docs/index.html](docs/index.html) (User Guide, Technical Gu
 |---|---|
 | **Set Workflow Details** | Name and description shown on the dashboard. |
 | **Connect to EarthRanger** | The EarthRanger site to read from. |
-| **Set Time Range** | The period to analyse. |
+| **Set Time Range** | The period to analyse, and the time zone results are reported in. |
+| **Get Time Zone** | Reads the time zone picked with the time range. |
 | **Set Groupers** | How the chart is split: per subject, per time period or per spatial region. Leave empty for one view. |
+| **Get Spatial Grouper Feature Groups** | The EarthRanger spatial feature group named by a Spatial grouper, if any. |
+| **Fetch Spatial Feature Groups** | Fetches that group's regions (nothing is fetched without a Spatial grouper). |
+| **Resolve Spatial Groupers** | Attaches the regions to the Spatial grouper. |
 | **Subject Group** | Fetches the location fixes of the subject group picked from the drop-down, for the time range. |
+| **Convert Fix Times to Time Zone** | Converts `fixtime` to the chosen time zone. |
 | **Process Relocations** | Cleans the fixes and drops known bad coordinates (0,0 / 1,1 / 180,90). |
 | **Classify Is Night** | Flags each fix as night when the sun is below the horizon at its location and time. |
 | **Persist Relocations** | Saves the classified fixes as `relocations.geoparquet`. |
-| **Relocations To Trajectory** | Joins the fixes into track segments, dropping segments outside the Trajectory Segment Filter limits. |
+| **Trajectory Segment Filter** | Joins the fixes into track segments, dropping segments outside the Trajectory Segment Filter limits. |
 | **Persist Trajectories** | Saves the track segments as `trajectories.geoparquet`. |
 | **Map Trajectory Columns** | Renames the subject and day/night columns (e.g. `subject_name`, `is_night`) and drops unused patrol columns. |
-| **Sort Night Day Values** | Orders the segments by their day/night flag. |
-| **Extract Date from Segment Start** | Adds a `segment_start_date` column: the date each segment starts on (kept in the data; the ratio dates each night itself). |
+| **Add Temporal Index** | With a Temporal grouper, labels each segment with its period, from `segment_start` in the chosen time zone. Does nothing otherwise. |
+| **Add Spatial Index** | With a Spatial grouper, labels each segment with the region it is in. Does nothing otherwise. |
 | **Split Groups** | One table of segments per group from Set Groupers. |
-| **Summarize Night Day Df** | Computes the night/day ratio for each subject on each solar day (local noon to local noon, so one whole night), dated by that night's local midnight (2 decimal places). |
-| **Exclude null values from night_day_ratio** | Keeps only rows with a ratio above 0, dropping solar days that couldn't be scored. |
-| **Persist Night Day Df** | Saves each group's nightly ratios as a CSV file. |
-| **Map Night Day DF** | Renames the columns to Date, Subject Name and Night Day Ratio for the chart. |
-| **Draw Night Day Line Chart** | Draws the nightly ratio over time, one line per subject, with dates on the x-axis. |
+| **Summarize Night Day Df** | Computes the night/day ratio for each `subject_name` on each solar day, returned as `solar_date`, `solar_day_start` (UTC) and `night_day_ratio` (2 decimal places). See the Technical Guide. |
+| **Exclude Unscored Nights** | Keeps rows where `night_day_ratio` > 0. This drops the NaN rows for days that couldn't be scored, and any day with no night movement. |
+| **Convert Solar Day Start to Time Zone** | Converts `solar_day_start` to the time range's time zone. |
+| **Drop Solar Date** | Drops `solar_date` (the date of the night's midnight), so each night is placed only by when its solar day started. |
+| **Persist Night Day Df** | Saves each group's filtered nightly ratios as a CSV file. |
+| **Map Night Day DF** | Renames `solar_day_start`, `subject_name` and `night_day_ratio` to Solar Day Start, Subject Name and Night Day Ratio for the chart. |
+| **Draw Night Day Line Chart** | Draws the nightly ratio over time, one line per subject, with each night at its solar day's start in the chosen time zone. |
 | **Persist Night Day Line Chart** | Saves each chart as an HTML file. |
-| **Create Plot Widget Single View** | Wraps each chart as a **Night Day Ratio Line Chart** widget. |
+| **Create Plot Widget Single View** | Wraps each chart as a <strong>Night Day Ratio Line Chart</strong> widget. A group with no scored nights gets an empty view instead of stopping the dashboard. |
 | **Merge Widget Views** | Combines the per-group charts into one widget, so the dashboard filter switches between them. |
 | **Gather Dashboard** | Collects the chart widget into the dashboard. |
 
@@ -36,9 +43,9 @@ Full documentation: [docs/index.html](docs/index.html) (User Guide, Technical Gu
 
 | Output | Description |
 |---|---|
-| `relocations.geoparquet` | The cleaned location fixes, each with an `is_night` flag. |
+| `relocations.geoparquet` | The cleaned location fixes, each with an `is_night` flag, with fix times in the chosen time zone. |
 | `trajectories.geoparquet` | The track segments built from those fixes. |
-| One CSV per group | The night/day ratio for each subject on each solar day, with columns `subject_name`, `solar_date` and `night_day_ratio`. Days that couldn't be scored are left out. |
+| One CSV per group | The night/day ratio for each subject on each solar day, with columns `subject_name`, `solar_day_start` (in the chosen time zone, with its UTC offset, e.g. `2026-03-01 12:32:48+03:00`) and `night_day_ratio`. Days that couldn't be scored are left out. |
 | One HTML chart per group | As shown on the dashboard. |
 | Dashboard | A **Night Day Ratio Line Chart**; with groupers set, the dashboard filter switches between groups. |
 
@@ -79,7 +86,7 @@ and can be left at their defaults.
 |---|---|---|
 | Since *(required)* | The start of the period to analyse. | — |
 | Until *(required)* | The end of the period to analyse. | — |
-| Timezone | Timezone the times are given in. | — |
+| Timezone | The time zone the period is given in, and the one fix times and each solar day's start are reported in. Pick the site's local time zone. | UTC |
 
 ### Set Groupers
 
@@ -104,7 +111,7 @@ and can be left at their defaults.
 ## 3. Results
 
 The workflow writes its files to the results folder the runner gives it (`ECOSCOPE_WORKFLOWS_RESULTS`) and
-shows its dashboard when it finishes. A ratio of 1 means equal speed by night and day, above 1 faster at night, below 1 faster by day. Each point is one night: a solar day runs from local noon to local noon and is dated by the local midnight in it, so the night of 3–4 May is plotted on 4 May. Days without more than 1 hour of observed data in both daylight and darkness, or with no movement by night or by day, are left out.
+shows its dashboard when it finishes. A ratio of 1 means equal speed by night and day, above 1 faster at night, below 1 faster by day. Each point is one night: a solar day runs from local solar noon to the next local solar noon, and is plotted at when it started, in the time zone picked with the time range. At a site in Kenya run in East Africa Time, the night of 3–4 May is plotted at 3 May 12:32. "Local solar noon" is noon on the clock set by the subject's longitude (UTC + longitude ÷ 15 hours), within about 16 minutes of the true solar noon, so the time differs a little between sites and between subjects that are far apart. Days without more than 1 hour of observed data in both daylight and darkness, or with no movement by night or by day, are left out.
 
 ---
 
@@ -115,12 +122,17 @@ The run form is set in `spec.yaml`:
 - `rjsf-overrides` turns **Subject Group Name** into a drop-down: the `EarthRangerEnumResolver` transform fills it with the subject groups of the data source picked under **Connect to EarthRanger** (`depends_on: properties.er_connection.properties.data_source.properties.name`).
 - `rjsf-overrides` `$defs` limits the **Category** grouper to *Subject Name* (`ValueGrouper.properties.index_name.oneOf`), the only subject column the views are split on.
 - The steps are not in task groups, so each form override is keyed by its step id (e.g. `subjectgroup_observations.properties.subject_group_name`).
-- **Summarize Night Day Df** uses `summarize_night_day_ratio` from `ecoscope-workflows-ext-custom` (0.1.5), which scores each solar day separately (night speed ÷ day speed) instead of slicing segments by UTC date, which cut nights near longitude 0 in half. **Exclude null values from night_day_ratio** uses `filter_rows` from `ecoscope-workflows-ext-ste` (0.0.24) to drop the days it returns no ratio for.
+- **Summarize Night Day Df** uses `summarize_night_day_ratio` from `ecoscope-workflows-ext-custom` (0.2.8), which scores each solar day separately (night speed ÷ day speed) instead of slicing segments by UTC date, which cut nights near longitude 0 in half. It also returns `solar_day_start`, the UTC time each solar day began, which **Convert Solar Day Start to Time Zone** (`convert_values_to_timezone`) moves to the time range's time zone. Plotly writes it with its UTC offset and plots its wall-clock time, so the x axis reads in that time zone.
+- **Exclude Unscored Nights** uses the core `filter_df` to drop the days with no ratio.
+- Temporal and Spatial groupers need their index on the segments before **Split Groups**: **Add Temporal Index** and **Add Spatial Index** add it (both do nothing without such a grouper).
 - The **Spatial** grouper's *Spatial Regions* is still a text field. To make it a drop-down of the site's spatial feature groups, add an `EarthRangerEnumResolver` transform with `type: spatial_feature_group` on `groupers.properties.groupers`.
 
 ```bash
 # recompile spec.yaml (first time: --install; after that: --update, which bumps VERSION.yaml)
 ./dev/recompile.sh --update
+
+# rebuild the synthetic mock observations the test cases replay (seeded; after compiling)
+pixi run --manifest-path ecoscope-workflows-subject-night-day-plot-workflow/pixi.toml python dev/fixtures/build_mock_observations.py
 
 # run the test cases in test-cases.yaml
 pixi run --manifest-path pixi.toml -e default bash dev/pytest-cli.sh subject_night_day_plot --all
