@@ -1,5 +1,46 @@
 id: subject_night_day_plot
 
+metadata:
+  name: Subject night day plot
+  description: >-
+    Charts, night by night, how much faster each subject in an EarthRanger subject group
+    moves at night than by day. The night/day ratio compares movement speed in darkness
+    with speed in daylight: 1 is balanced, above 1 the subject moves faster at night and
+    below 1 it moves faster by day. Each subject is a line, and each night is placed at
+    the start of its solar day in the chosen time zone.
+  maintainers:
+    - name: Tevin Temu
+      email: tevin@wildlifedynamics.com
+      role: owner
+  outputs:
+    - name: Night Day Ratio Dashboard
+      type: dashboard
+      description: >-
+        The Night Day Ratio Line Chart, as one view or split by subject, by time period
+        or by the regions of an EarthRanger spatial feature group.
+      indicators:
+        - name: Day and night movement
+    - name: Night Day Ratio Line Chart
+      type: plot
+      description: >-
+        The night/day ratio of each night over the time range, one line per subject,
+        with each night at its solar day's start in the chosen time zone.
+      indicators:
+        - name: Day and night movement
+    - name: Night Day Ratio Data
+      type: file
+      description: >-
+        The nightly ratios of each view (CSV), and the cleaned relocations with their
+        night flag and the trajectory segments built from them (GeoParquet).
+      indicators:
+        - name: Day and night movement
+  license: BSD-3-Clause
+  repository: https://github.com/wildlife-dynamics/subject-night-day-ratio-plot
+  documentation: https://wildlife-dynamics.github.io/subject-night-day-ratio-plot/
+  readme: README.md
+  keywords: [night-day-ratio, movement, speed, nocturnal, trajectories, subject-group, earthranger]
+  thumbnail: resources/thumbnail.png
+
 requirements:
   - name: ecoscope-platform
     version: ==2.49.1
