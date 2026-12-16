@@ -1,5 +1,9 @@
 # Subject night day plot
 
+![Night Day Ratio Line Chart: the nightly night/day ratio of three subjects over a week (synthetic data)](resources/thumbnail.png)
+
+*The Night Day Ratio Line Chart, drawn from synthetic data (made-up collars). Alpha moves faster at night, Bravo by day, and Charlie about the same in both.*
+
 Charts, night by night, how much faster each subject in an EarthRanger subject group moves at night than by day. The night/day ratio compares movement speed in darkness with speed in daylight: 1 is balanced, above 1 the subject moves faster at night, below 1 it moves faster by day.
 
 Full documentation: [docs/index.html](docs/index.html) (User Guide, Technical Guide and Troubleshooting).
