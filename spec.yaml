@@ -2,11 +2,11 @@ id: subject_night_day_plot
 
 requirements:
   - name: ecoscope-platform
-    version: ==2.43.2
+    version: ==2.49.1
     channel: https://repo.prefix.dev/ecoscope-workflows/
 
   - name: ecoscope-workflows-ext-custom
-    version: "0.2.8.*"
+    version: "0.3.7.*"
     channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
   - name: pydeck
@@ -159,6 +159,8 @@ workflow:
     task: relocations_to_trajectory
     partial:
       relocations: ${{ workflow.is_night.return }}
+      trajectory_segment_filter_overrides: null
+      trajectory_segment_filter_override_column: null
 
   - name: Persist Trajectories
     id: persist_trajectories

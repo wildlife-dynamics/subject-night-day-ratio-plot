@@ -361,7 +361,12 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(relocations=is_night, **(params.get("to_trajectory") or {}))
+        .partial(
+            relocations=is_night,
+            trajectory_segment_filter_overrides=None,
+            trajectory_segment_filter_override_column=None,
+            **(params.get("to_trajectory") or {}),
+        )
         .call()
     )
 
